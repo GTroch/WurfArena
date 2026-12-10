@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WurfArena – Handball-Trainingsplattform</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--panel2:#1c232d;--line:#2a313c;--txt:#e6edf3;--mut:#8b949e;--acc:#ff7a1a;--ok:#22c55e;--bad:#ef4444}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button{font:inherit;cursor:pointer}
+a{color:var(--acc)}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 22px 60px}
+header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:52px;height:52px;border-radius:14px;background:var(--acc);display:grid;place-items:center;font-weight:900;font-size:26px;color:#111}
+h1{margin:0;font-size:30px;letter-spacing:-.02em}
+.tag{color:var(--mut);margin:4px 0 0;font-size:15px}
+.hint{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;color:var(--mut);font-size:14px;line-height:1.5;max-width:560px}
+.hint b{color:var(--txt)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.chip{background:var(--panel);border:1px solid var(--line);color:var(--txt);padding:7px 14px;border-radius:999px;font-size:14px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#111;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;text-align:left;color:var(--txt);transition:transform .12s,border-color .12s;display:flex;flex-direction:column;gap:8px;min-height:180px}
+.card:hover,.card:focus-visible{transform:translateY(-2px);border-color:var(--acc);outline:none}
+.card .nr{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;color:var(--mut);font-weight:700;font-size:14px}
+.card .ic{font-size:30px;line-height:1}
+.card h3{margin:2px 0 0;font-size:19px;padding-right:34px}
+.card p{margin:0;color:var(--mut);font-size:14px;line-height:1.45}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.t{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--mut)}
+.t.Torwurf{color:#ffb27a;border-color:#7a3d12}
+.t.Partner{color:#9cc2ff;border-color:#1f4a8c}
+.t.Lauf{color:#86efac;border-color:#166534}
+.t.Fitness{color:#fde68a;border-color:#854d0e}
+.t.Torwart{color:#f0abfc;border-color:#86198f}
+.foot{margin-top:28px;color:var(--mut);font-size:13px;line-height:1.6}
+kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:var(--panel2);font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--txt);text-align:center}
+/* setup */
+.back{background:none;border:none;color:var(--mut);padding:0;margin-bottom:14px;font-size:15px}
+.back:hover{color:var(--txt)}
+.setup{display:grid;grid-template-columns:1.25fr 1fr;gap:22px}
+@media(max-width:900px){.setup{grid-template-columns:1fr}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.box h2{margin:0 0 4px;font-size:26px}
+.box h4{margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc)}
+.box p,.box li{line-height:1.55;font-size:15px}
+.box ul,.box ol{margin:4px 0;padding-left:20px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.lg{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px}
+.sw{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:13px;font-weight:900}
+.set{display:flex;flex-direction:column;gap:14px}
+.set label.l{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+.set label.l b{color:var(--txt)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+select{width:100%;padding:9px 10px;border-radius:10px;background:var(--panel2);color:var(--txt);border:1px solid var(--line);font:inherit}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut);cursor:pointer}
+.tg input{width:20px;height:20px;accent-color:var(--acc)}
+.multi{display:flex;flex-wrap:wrap;gap:6px}
+.multi label{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);padding:6px 10px;border-radius:10px;font-size:14px;cursor:pointer}
+.multi input{accent-color:var(--acc)}
+.start{width:100%;margin-top:6px;background:var(--acc);color:#111;border:none;border-radius:12px;padding:16px;font-size:20px;font-weight:800}
+.start:hover{filter:brightness(1.08)}
+.keys{font-size:13px;color:var(--mut);line-height:1.9;margin-top:4px}
+/* run */
+#run{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);user-select:none}
+#stage{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:7vh 3vw 2vh;transition:background-color .12s;cursor:pointer}
+.hud{position:absolute;top:12px;font-size:clamp(13px,1.6vw,20px);background:rgba(0,0,0,.45);padding:6px 12px;border-radius:10px;color:#fff;z-index:3;pointer-events:none}
+.hud.l{left:12px}.hud.r{right:12px}
+.prog{height:8px;background:rgba(255,255,255,.08)}
+.prog>div{height:100%;width:0;background:var(--acc)}
+.ctrl{display:flex;gap:8px;justify-content:center;padding:8px;background:#0a0d12;flex-wrap:wrap}
+.ctrl button{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:8px 14px;font-size:15px}
+.ctrl button.ok{border-color:#166534;color:#86efac}
+.ctrl button.bad{border-color:#7f1d1d;color:#fca5a5}
+.big{font-size:min(13vw,19vh);font-weight:900;line-height:1;letter-spacing:-.02em}
+.mid{font-size:min(6.5vw,9vh);font-weight:800;line-height:1.1}
+.sub{font-size:min(3.4vw,5vh);font-weight:600;opacity:.9;margin-top:1.2vh}
+.sym{font-size:min(20vw,28vh);line-height:1}
+.zlabel{font-size:min(6vw,8vh);font-weight:900;margin-top:2vh;text-transform:uppercase;letter-spacing:.02em}
+.zlabel .fk{opacity:.65;font-weight:700}
+.goalWrap svg{height:min(58vh,60vw);width:auto;max-width:92vw;display:block}
+.split{display:flex;gap:2vw;width:100%;height:100%;align-items:stretch}
+.split>.pn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:2.4vh;padding:2vh 1vw;min-width:0}
+.split .goalWrap svg,.split .court svg{width:100%;height:auto;max-height:56vh}
+.split .court,.split .goalWrap{width:100%}
+.court svg{height:min(64vh,70vw);width:auto;max-width:92vw;display:block}
+.timer{font-size:min(16vw,26vh);font-weight:900;font-variant-numeric:tabular-nums;line-height:1;margin-top:2vh}
+.desc{font-size:min(3vw,4.4vh);opacity:.9;max-width:80vw;margin-top:1.5vh}
+.pre{font-size:min(3vw,4.5vh);text-transform:uppercase;letter-spacing:.12em;font-weight:700;opacity:.85;margin-bottom:1.5vh}
+.hl{animation:pulse .9s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.6}}
+.pulseTxt{animation:pulse .7s ease-in-out infinite}
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,.72);display:grid;place-items:center;z-index:5;font-size:min(10vw,14vh);font-weight:900;color:#fff}
+.overlay small{display:block;font-size:min(2.6vw,3.6vh);font-weight:500;text-align:center;opacity:.8;margin-top:10px}
+.toast{position:absolute;top:60px;left:50%;transform:translateX(-50%);padding:10px 22px;border-radius:12px;font-size:clamp(18px,2.6vw,32px);font-weight:800;z-index:6;color:#fff;pointer-events:none;transition:opacity .4s}
+/* summary */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:14px 0}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi b{display:block;font-size:32px}
+.kpi span{color:var(--mut);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600;font-size:13px}
+.bar{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden;min-width:80px}
+.bar>div{height:100%;background:var(--ok)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:12px 18px;border-radius:12px;font-size:16px}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#111;font-weight:800}
+#help{position:fixed;inset:0;background:rgba(0,0,0,.75);display:grid;place-items:center;z-index:50}
+#help .box{max-width:640px;width:92vw;max-height:88vh;overflow:auto}
+#help table td:first-child{white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ============ Grunddaten ============ */
+const ZN={7:'oben links',8:'oben Mitte',9:'oben rechts',4:'halbhoch links',5:'Mitte',6:'halbhoch rechts',1:'unten links',2:'unten Mitte',3:'unten rechts'};
+const LAYOUTS={
+  '4':{name:'4 Ecken',grid:[[7,9],[1,3]]},
+  '6':{name:'6 Felder (oben/unten)',grid:[[7,8,9],[1,2,3]]},
+  '8':{name:'8 Felder (Mitte gesperrt)',grid:[[7,8,9],[4,0,6],[1,2,3]]},
+  '9':{name:'9 Felder',grid:[[7,8,9],[4,5,6],[1,2,3]]}
+};
+const zonesOf=l=>LAYOUTS[l].grid.flat().filter(k=>k>0);
+function rc(l,k){const g=LAYOUTS[l].grid;for(let r=0;r<g.length;r++){const c=g[r].indexOf(k);if(c>=0)return[r,c];}return[-1,-1];}
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function pickNot(a,last){if(a.length<=1)return a[0];let x;do{x=rnd(a);}while(x===last);return x;}
+
+const WA=[
+  {id:'schlag',name:'Schlagwurf',col:'#1e63ff',sym:'●',tc:'#fff',hint:'Stemmschritt, Ellbogen über Schulterhöhe'},
+  {id:'sprung',name:'Sprungwurf',col:'#e53935',sym:'▲',tc:'#fff',hint:'Absprung vom Gegenbein, Wurf am höchsten Punkt'},
+  {id:'huefte',name:'Hüftwurf',col:'#ffc400',sym:'■',tc:'#111',hint:'Wurfarm seitlich auf Hüfthöhe, am Block vorbei'},
+  {id:'fall',name:'Fallwurf',col:'#16a34a',sym:'◆',tc:'#fff',hint:'Nach vorn fallen, mit beiden Händen abfangen (Matte!)'},
+  {id:'heber',name:'Heber',col:'#9333ea',sym:'★',tc:'#fff',hint:'Lupfer über den herauslaufenden Torwart'}
+];
+const WAid=id=>WA.find(w=>w.id===id);
+const POS={
+  LA:{name:'Linksaußen',x:24,y:52,arten:['sprung','fall']},
+  RL:{name:'Rückraum links',x:58,y:200,arten:['schlag','sprung','huefte']},
+  RM:{name:'Rückraum Mitte',x:200,y:242,arten:['schlag','sprung','huefte']},
+  RR:{name:'Rückraum rechts',x:342,y:200,arten:['schlag','sprung','huefte']},
+  RA:{name:'Rechtsaußen',x:376,y:52,arten:['sprung','fall']},
+  KM:{name:'Kreis',x:200,y:152,arten:['fall','sprung']}
+};
+const TEAMS=[{n:'ROT',c:'#e53935'},{n:'BLAU',c:'#1e63ff'}];
+const CONES=[
+  {n:'ROT',c:'#e53935',ar:'↖',pos:'vorne links',tc:'#fff'},
+  {n:'BLAU',c:'#1e63ff',ar:'↗',pos:'vorne rechts',tc:'#fff'},
+  {n:'GELB',c:'#ffc400',ar:'↙',pos:'hinten links',tc:'#111'},
+  {n:'GRÜN',c:'#16a34a',ar:'↘',pos:'hinten rechts',tc:'#fff'}
+];
+const MOVES=['Sprint hin – rückwärts zurück','Sidesteps hin & zurück','Sprint hin & zurück','Skipping hin – Sprint zurück','Abwehrschritt hin – Sprint zurück','Prellen hin & zurück'];
+const STATIONS=[
+  {id:'ls',n:'Liegestütze',d:'Körperspannung halten, Brust bis kurz über den Boden'},
+  {id:'sj',n:'Squat Jumps',d:'Tief in die Hocke, explosiv hoch, weich landen'},
+  {id:'mb',n:'Medizinball-Überkopfwurf',d:'Beidhändig über Kopf an die Wand oder zum Partner'},
+  {id:'al',n:'Ausfallschritte',d:'Knie hinten fast am Boden, Oberkörper aufrecht'},
+  {id:'pl',n:'Plank + Schulter-Tippen',d:'Hüfte ruhig, abwechselnd Hand zur Gegenschulter'},
+  {id:'bu',n:'Burpees',d:'Liegestütz – Hocke – Strecksprung'},
+  {id:'sk',n:'Skater-Sprünge',d:'Seitlich einbeinig springen, stabil landen'},
+  {id:'rt',n:'Russian Twist mit Ball',d:'Ball links/rechts neben der Hüfte ablegen'},
+  {id:'wp',n:'Wandpässe einhändig',d:'Schlagwurfbewegung gegen die Wand, Arm wechseln'},
+  {id:'ab',n:'Abwehrschritt-Shuttle',d:'Seitliche Abwehrschritte zwischen zwei Hütchen (3 m)'}
+];
+const PASSES=[
+  {id:'schlag',n:'Schlagwurfpass',c:'#1e63ff',s:'●',tc:'#fff'},
+  {id:'boden',n:'Bodenpass',c:'#b45309',s:'▼',tc:'#fff'},
+  {id:'sprung',n:'Sprungpass',c:'#e53935',s:'▲',tc:'#fff'},
+  {id:'rueck',n:'Rückhandpass',c:'#9333ea',s:'↺',tc:'#fff'},
+  {id:'druck',n:'Druckpass beidhändig',c:'#0d9488',s:'■',tc:'#fff'}
+];
+
+/* ============ Grafiken ============ */
+function goalSVG(layout,active,o={}){
+  const g=LAYOUTS[layout].grid,rows=g.length,cols=g[0].length,W=300,H=200,cw=W/cols,ch=H/rows;
+  const col=o.color||'#ff7a1a',stripe=o.stripe||'#e11d48';
+  let s=`<svg viewBox="-18 -18 336 224" xmlns="http://www.w3.org/2000/svg"><defs>
+<pattern id="net" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V14M0 0H14" stroke="rgba(255,255,255,.16)" stroke-width="1.2"/></pattern>
+<pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="rgba(0,0,0,.35)"/><path d="M0 0V10" stroke="rgba(255,255,255,.22)" stroke-width="3"/></pattern>
+<marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>
+<rect width="300" height="200" fill="rgba(0,0,0,.5)"/><rect width="300" height="200" fill="url(#net)"/>`;
+  const ctr={};
+  g.forEach((row,r)=>row.forEach((k,c)=>{
+    const x=c*cw,y=r*ch;ctr[k]=[x+cw/2,y+ch/2];
+    if(k===0){s+=`<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="url(#hatch)"/>`;return;}
+    if(k===active)s+=`<rect x="${x+4}" y="${y+4}" width="${cw-8}" height="${ch-8}" rx="8" fill="${col}" class="hl"/>`;
+    if(k===o.fake)s+=`<rect x="${x+6}" y="${y+6}" width="${cw-12}" height="${ch-12}" rx="8" fill="rgba(255,255,255,.08)" stroke="#fff" stroke-width="4" stroke-dasharray="10 8"/><text x="${x+cw/2}" y="${y+ch/2+9}" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" opacity=".8">?!</text>`;
+  }));
+  for(let c=1;c<cols;c++)s+=`<line x1="${c*cw}" y1="0" x2="${c*cw}" y2="200" stroke="rgba(255,255,255,.4)" stroke-width="1.5" stroke-dasharray="6 6"/>`;
+  for(let r=1;r<rows;r++)s+=`<line x1="0" y1="${r*ch}" x2="300" y2="${r*ch}" stroke="rgba(255,255,255,.4)" stroke-width="1.5" stroke-dasharray="6 6"/>`;
+  if(o.fake&&active&&ctr[o.fake]&&ctr[active]){
+    const[a,b]=ctr[o.fake],[c2,d]=ctr[active],dx=c2-a,dy=d-b,L=Math.hypot(dx,dy),k1=24/L,k2=30/L;
+    s+=`<line x1="${a+dx*k1}" y1="${b+dy*k1}" x2="${c2-dx*k2}" y2="${d-dy*k2}" stroke="#fff" stroke-width="6" marker-end="url(#ah)"/>`;
+  }
+  s+=`<line x1="-18" y1="200" x2="318" y2="200" stroke="rgba(255,255,255,.5)" stroke-width="2"/>
+<path d="M0 200V0H300V200" fill="none" stroke="#fff" stroke-width="12"/>
+<path d="M0 200V0H300V200" fill="none" stroke="${stripe}" stroke-width="12" stroke-dasharray="20 20"/></svg>`;
+  return s;
+}
+function courtSVG(active,color){
+  let s=`<svg viewBox="0 0 400 270" xmlns="http://www.w3.org/2000/svg">
+<rect x="1" y="1" width="398" height="268" rx="8" fill="rgba(201,119,58,.22)" stroke="rgba(255,255,255,.5)" stroke-width="2"/>
+<line x1="0" y1="20" x2="400" y2="20" stroke="#fff" stroke-width="3"/>
+<rect x="170" y="6" width="60" height="14" fill="rgba(0,0,0,.4)" stroke="#fff" stroke-width="3"/>
+<path d="M50 20A120 120 0 0 0 170 140L230 140A120 120 0 0 0 350 20" fill="rgba(255,255,255,.06)" stroke="#fff" stroke-width="3"/>
+<path d="M-10 20A180 180 0 0 0 170 200L230 200A180 180 0 0 0 410 20" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="9 7"/>`;
+  for(const[k,p]of Object.entries(POS)){
+    const on=k===active;
+    s+=on?`<circle cx="${p.x}" cy="${p.y}" r="24" fill="${color||'#ff7a1a'}" class="hl"/><text x="${p.x}" y="${p.y+7}" text-anchor="middle" font-size="19" font-weight="900" fill="#111">${k}</text>`
+         :`<circle cx="${p.x}" cy="${p.y}" r="14" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="rgba(255,255,255,.7)">${k}</text>`;
+  }
+  return s+'</svg>';
+}
+const goalBlock=(cfg,z,o={})=>`<div class="goalWrap">${goalSVG(cfg.layout,z,o)}</div><div class="zlabel">${ZN[z]}</div>`;
+
+/* ============ Einstellungen ============ */
+const S_LAYOUT={key:'layout',label:'Zielfelder im Tor',type:'select',opts:Object.entries(LAYOUTS).map(([k,v])=>[k,v.name]),def:'8'};
+const S_ARTEN={key:'arten',label:'Wurfarten im Pool',type:'multi',opts:WA.map(w=>[w.id,w.name]),def:['schlag','sprung','huefte','fall']};
+const COMMON=[
+  {key:'mode',label:'Steuerung',type:'select',opts:[['auto','Automatisch (Intervall)'],['manual','Manuell (Leertaste / Klick / Presenter)']],def:'auto'},
+  {key:'interval',label:'Zeit pro Signal',type:'range',min:1,max:20,step:.5,unit:' s',def:4},
+  {key:'reps',label:'Anzahl Signale',type:'range',min:4,max:100,step:1,def:20},
+  {key:'prep',label:'Start-Countdown',type:'range',min:0,max:10,step:1,unit:' s',def:3},
+  {key:'sound',label:'Signalton',type:'toggle',def:true},
+  {key:'voice',label:'Sprachansage (liest das Signal vor)',type:'toggle',def:false}
+];
+
+/* ============ Die 10 Trainingsaufgaben ============ */
+const EX=[
+{id:'zielwurf',icon:'🎯',title:'Zielwurf aufs Feld',tags:['Torwurf'],
+ kurz:'Schlagwurf in das Feld, das im Tor aufleuchtet. Präzision auf Ansage.',
+ defaults:{interval:5,reps:20,layout:'8'},extra:[S_LAYOUT],
+ ziel:'Wurfpräzision im Schlagwurf und schnelle Zielwahl.',
+ aufbau:'1 Tor, Ballkiste an der 9-m-Linie, Werfer in einer Reihe. Bildschirm/Beamer hinter oder neben dem Tor, gut sichtbar für die Werfer. Ecken optional mit Ringen, Leibchen oder Wurfmatten markieren.',
+ ablauf:['Spieler 1 steht mit Ball wurfbereit an der 9 m.','Signal erscheint → Stemmschritt (ggf. Dreierrhythmus) und Schlagwurf ins leuchtende Feld.','Ball holen, hinten anstellen. Der nächste Spieler wirft auf das nächste Signal.','Trainer tippt Treffer mit T, Fehlwürfe mit F, die Quote erscheint am Ende pro Feld.'],
+ varianten:['Abstand variieren: 7 m, 9 m, 11 m','Mit Torwart: Bildschirm hinter dem Tor, damit der Torwart ihn nicht sieht','Schwache Hand oder Wurf aus dem Prellen','Teamwettkampf: Wer trifft mehr Felder?'],
+ coaching:['Ellbogen mindestens auf Schulterhöhe','Gegenbein vorn, Stemmschritt bremst den Körper','Nach dem Abwurf zeigt die Wurfhand zum Ziel'],
+ legend:()=>'Leuchtendes Feld = Ziel. Links/rechts immer aus Sicht des Werfers.',
+ next(ctx,cfg){const z=pickNot(zonesOf(cfg.layout),ctx.last);ctx.last=z;return this.sig(cfg,z);},
+ manual(k,ctx,cfg){const z=+k;if(zonesOf(cfg.layout).includes(z)){ctx.last=z;return this.sig(cfg,z);}},
+ sig:(cfg,z)=>({bg:'#0d1117',html:goalBlock(cfg,z),keys:[ZN[z]],say:ZN[z],track:true})
+},
+{id:'wurfarten',icon:'🚦',title:'Wurfarten-Ampel',tags:['Torwurf'],
+ kurz:'Farbe und Symbol geben die Wurfart vor: Schlag-, Sprung-, Hüft-, Fallwurf oder Heber.',
+ defaults:{interval:5,reps:20},extra:[S_ARTEN],
+ ziel:'Variables Wurfrepertoire und Umschalten zwischen Wurftechniken unter Zeitdruck.',
+ aufbau:'1 Tor, Werfer in einer Reihe an der 9 m (Fallwurf: 6–7 m, Weichbodenmatte oder Turnmatte vor dem Kreis). Bildschirm für alle Werfer sichtbar.',
+ ablauf:['Der Werfer läuft mit Ball an. Die Farbe auf dem Bildschirm bestimmt die Wurfart.','Wurf mit der angezeigten Technik aufs Tor.','Nächster Spieler wartet auf das neue Signal.'],
+ varianten:['Mit Torwart oder auf Ziel-Ecken','Gegenspieler mit Pratze/Abwehrblock beim Hüftwurf','Pool reduzieren (nur Schlag/Sprung) für Anfänger'],
+ coaching:['Sprungwurf: Absprung vom Gegenbein, Wurf am höchsten Punkt','Hüftwurf: Oberkörper seitlich geneigt, Arm unterhalb des Blocks','Fallwurf: aus dem Stand nach vorn fallen, mit beiden Händen abfangen'],
+ legend:()=>WA.map((w,i)=>`<span class="lg"><span class="sw" style="background:${w.col};color:${w.tc}">${w.sym}</span>${w.name} <kbd>${i+1}</kbd></span>`).join(''),
+ pool:cfg=>{const p=WA.filter(w=>(cfg.arten||[]).includes(w.id));return p.length?p:WA;},
+ next(ctx,cfg){const w=pickNot(this.pool(cfg),ctx.last);ctx.last=w;return this.sig(w);},
+ manual(k,ctx,cfg){const w=WA[+k-1];if(w){ctx.last=w;return this.sig(w);}},
+ sig:w=>({bg:w.col,html:`<div class="sym" style="color:${w.tc}">${w.sym}</div><div class="big" style="color:${w.tc}">${w.name.toUpperCase()}</div><div class="sub" style="color:${w.tc}">${w.hint}</div>`,keys:[w.name],say:w.name,track:true})
+},
+{id:'kombi',icon:'🧩',title:'Wurfart + Zielfeld',tags:['Torwurf'],
+ kurz:'Doppelaufgabe: Links steht die Wurfart, rechts das Zielfeld. Beides muss stimmen.',
+ defaults:{interval:6,reps:20,layout:'6'},extra:[S_LAYOUT,S_ARTEN],
+ ziel:'Komplexe Entscheidungen: Technik und Ziel gleichzeitig verarbeiten und umsetzen.',
+ aufbau:'1 Tor, Werfer an der 9 m, Ballkiste. Bildschirm groß und gut sichtbar. Für Fallwürfe eine Matte am 6–7-m-Raum.',
+ ablauf:['Der Spieler wartet wurfbereit.','Das Signal zeigt Wurfart (Farbe/Symbol) und Zielfeld.','Anlauf und Wurf mit der richtigen Technik ins richtige Feld.','Treffer zählen nur, wenn Technik UND Feld stimmen (T / F).'],
+ varianten:['Mit Torwart, Bildschirm hinter dem Tor','Zeitdruck: Intervall auf 3–4 s senken','Nur 4 Ecken für Einsteiger'],
+ coaching:['Erst lesen, dann laufen: kurzer Blick, klare Entscheidung','Wurfauslage an das Ziel anpassen (tief = Hüfte/Fall, hoch = Schlag/Sprung)'],
+ legend:()=>WA.map(w=>`<span class="lg"><span class="sw" style="background:${w.col};color:${w.tc}">${w.sym}</span>${w.name}</span>`).join(''),
+ next(ctx,cfg){
+   const pool=EX[1].pool(cfg),w=pickNot(pool,ctx.lw),z=pickNot(zonesOf(cfg.layout),ctx.lz);ctx.lw=w;ctx.lz=z;
+   return{bg:'#0d1117',html:`<div class="split"><div class="pn" style="background:${w.col};color:${w.tc}"><div class="sym">${w.sym}</div><div class="mid">${w.name}</div></div><div class="pn" style="background:#161b22">${goalBlock(cfg,z)}</div></div>`,keys:[w.name,ZN[z]],say:w.name+', '+ZN[z],track:true};
+ }
+},
+{id:'blitz',icon:'⚡',title:'Blitz-Entscheidung',tags:['Torwurf'],
+ kurz:'Anlauf startet blind. Das Zielfeld blitzt erst im Anlauf kurz auf und verschwindet wieder.',
+ defaults:{interval:7,reps:16,layout:'4',showMs:.8,delayMax:2},
+ extra:[S_LAYOUT,
+   {key:'showMs',label:'Anzeigedauer des Ziels',type:'range',min:.3,max:2,step:.1,unit:' s',def:.8},
+   {key:'delayMax',label:'Max. Verzögerung nach „ANLAUF“',type:'range',min:.8,max:4,step:.1,unit:' s',def:2}],
+ ziel:'Wahrnehmungs- und Entscheidungsschnelligkeit. Der Wurf wird im Anlauf umgeplant.',
+ aufbau:'1 Tor, Werfer starten ca. 13–14 m vor dem Tor mit Ball. Der Bildschirm muss im Anlauf sichtbar sein (hinter dem Tor).',
+ ablauf:['„ANLAUF!“ erscheint (tiefer Ton): Der Spieler läuft mit Ball an (Prellen / Dreierrhythmus).','Nach zufälliger Verzögerung blitzt das Zielfeld kurz auf (hoher Ton).','Der Spieler wirft ins gesehene Feld. Das Ziel ist danach nicht mehr sichtbar.','Mit T/F werden Treffer erfasst.'],
+ varianten:['Anzeigedauer verkürzen (0,4 s) für Fortgeschrittene','Mit Torwart: Der Torwart reagiert auf den Wurf, nicht auf den Bildschirm','Statt Tor: Pass zum Mitspieler in die gezeigte Richtung'],
+ coaching:['Blick hoch, Kopf aufrichten, nicht auf den Ball schauen','Lieber spät, aber sicher entscheiden. Die Wurfauslage bleibt variabel'],
+ legend:()=>'„ANLAUF!“ = loslaufen · Zielfeld erscheint kurz · danach „WURF!“',
+ next(ctx,cfg){
+   const z=pickNot(zonesOf(cfg.layout),ctx.last);ctx.last=z;
+   const delay=Math.round((0.6+Math.random()*(cfg.delayMax-0.6))*1000),display=Math.round(cfg.showMs*1000);
+   return{bg:'#0d1117',delay,display,duration:Math.max(cfg.interval*1000,delay+display+2200),
+     waitBg:'#1b2330',waitHtml:'<div class="big pulseTxt">ANLAUF!</div><div class="sub">Ziel kommt gleich …</div>',
+     hiddenHtml:'<div class="big" style="opacity:.35">WURF!</div>',
+     html:goalBlock(cfg,z),keys:[ZN[z]],say:ZN[z],track:true};
+ }
+},
+{id:'positionen',icon:'📍',title:'Positionswürfe',tags:['Torwurf','Lauf'],
+ kurz:'Das Spielfeld zeigt die Wurfposition, dazu passend Wurfart und optional das Zielfeld.',
+ defaults:{interval:8,reps:18,layout:'4',pos:['LA','RL','RM','RR','RA','KM'],art:true,zone:false},
+ extra:[{key:'pos',label:'Positionen',type:'multi',opts:Object.entries(POS).map(([k,v])=>[k,v.name]),def:['LA','RL','RM','RR','RA','KM']},
+   {key:'art',label:'Positionstypische Wurfart vorgeben',type:'toggle',def:true},
+   {key:'zone',label:'Zusätzlich Zielfeld anzeigen',type:'toggle',def:false},S_LAYOUT],
+ ziel:'Positionsspezifische Würfe (Außen, Rückraum, Kreis) mit Laufweg und Umschalten.',
+ aufbau:'An jeder Position ein Hütchen mit 2–3 Bällen (bzw. ein Zuspieler). Die Werfer starten an der Mittellinie. Für den Kreis eine Matte bereitlegen.',
+ ablauf:['Die Position leuchtet auf dem Spielfeld auf.','Der Spieler sprintet zur Position, nimmt den Ball (oder bekommt ihn zugespielt).','Wurf mit der angezeigten Wurfart (und ins Zielfeld, falls aktiv).','Zurücktraben, der nächste Spieler startet auf das nächste Signal.'],
+ varianten:['Zuspieler statt Ballhütchen: Fangen–Wurf in einem Rhythmus','Mit Torwart','Gegenstoßvariante: Start vom eigenen Tor'],
+ coaching:['Außen: Winkel vergrößern, Absprung zur Tormitte','Rückraum: Wurf über oder neben den Block, Ballhaltung hoch','Kreis: Mit Drehung lösen, Fallwurf zum Tor'],
+ legend:()=>Object.entries(POS).map(([k,v])=>`<span class="lg"><b>${k}</b> ${v.name}</span>`).join(''),
+ next(ctx,cfg){
+   let keys=(cfg.pos&&cfg.pos.length?cfg.pos:Object.keys(POS));const k=pickNot(keys,ctx.last);ctx.last=k;const p=POS[k];
+   const pool=p.arten.map(WAid),w=cfg.art?rnd(pool):null;
+   const z=cfg.zone?pickNot(zonesOf(cfg.layout),ctx.lz):null;ctx.lz=z;
+   let right='';
+   if(w)right+=`<div class="pn" style="background:${w.col};color:${w.tc};flex:.8"><div class="sym" style="font-size:min(10vw,14vh)">${w.sym}</div><div class="mid">${w.name}</div></div>`;
+   if(z)right+=`<div class="pn" style="background:#161b22;flex:.9">${goalBlock(cfg,z)}</div>`;
+   const court=`<div class="pn" style="background:#161b22"><div class="court">${courtSVG(k)}</div><div class="zlabel">${p.name}</div></div>`;
+   const html=right?`<div class="split">${court}${right}</div>`:`<div class="court">${courtSVG(k)}</div><div class="zlabel">${p.name}</div>`;
+   const keysOut=[p.name];if(w)keysOut.push(w.name);if(z)keysOut.push(ZN[z]);
+   return{bg:'#0d1117',html,keys:keysOut,say:p.name+(w?', '+w.name:'')+(z?', '+ZN[z]:''),track:true};
+ }
+},
+{id:'farbduell',icon:'⚔️',title:'Farbduell 1 gegen 1',tags:['Torwurf','Partner'],
+ kurz:'Partnerübung: Die angezeigte Farbe greift an und wirft, der Partner wird sofort zum Abwehrspieler.',
+ defaults:{interval:7,reps:20,layout:'4',zone:true},
+ extra:[{key:'zone',label:'Zielfeld für den Angreifer anzeigen',type:'toggle',def:true},S_LAYOUT],
+ ziel:'Reaktion, Umschalten Angriff/Abwehr, Torwurf gegen aktive Abwehr (Wettkampfcharakter).',
+ aufbau:'Paare mit roten und blauen Leibchen. Beide stehen nebeneinander an der 12-m-Linie, ein Ball liegt auf einem Hütchen an der 9 m (Mitte). Bildschirm hinter dem Tor.',
+ ablauf:['Die Farbe erscheint: Dieser Spieler ist Angreifer, schnappt sich den Ball und wirft (ins Zielfeld).','Der Partner reagiert als Abwehrspieler: halbaktiv blocken, kein Foul.','Treffer mit T/F zählen. Am Ende steht die Duellwertung Rot gegen Blau.','Das nächste Paar ist dran.'],
+ varianten:['Ball wird vom Trainer zugespielt statt vom Hütchen','Abwehr voll aktiv (nur für Fortgeschrittene)','Mit Torwart: Dreikampf Angreifer–Abwehr–Torwart'],
+ coaching:['Angreifer: Erst Raum gewinnen, dann wurfbereit (Ball hoch)','Abwehr: Arm des Werfers spiegeln, nicht anspringen'],
+ legend:()=>TEAMS.map(t=>`<span class="lg"><span class="sw" style="background:${t.c}"></span>${t.n} greift an</span>`).join(''),
+ next(ctx,cfg){
+   let t=Math.random()<.5?0:1;if(ctx.a===t&&ctx.b===t)t=1-t;ctx.b=ctx.a;ctx.a=t;
+   const A=TEAMS[t],D=TEAMS[1-t],z=cfg.zone?pickNot(zonesOf(cfg.layout),ctx.lz):null;ctx.lz=z;
+   const txt=`<div class="big">${A.n}</div><div class="mid">greift an!</div><div class="sub">${D.n} verteidigt</div>`;
+   const html=z?`<div class="split"><div class="pn">${txt}</div><div class="pn" style="background:rgba(0,0,0,.25)"><div class="goalWrap">${goalSVG(cfg.layout,z,{color:'#fff',stripe:'#111'})}</div><div class="zlabel">${ZN[z]}</div></div></div>`:txt;
+   return{bg:A.c,html,keys:[A.n+' (Angriff)'],say:A.n+(z?', '+ZN[z]:''),track:true};
+ }
+},
+{id:'taeuschung',icon:'🎭',title:'Täuschen & Treffen',tags:['Torwurf','Torwart','Partner'],
+ kurz:'Wurftäuschung ins gestrichelte Feld, Wurf ins leuchtende Feld. Partner ist der Torwart.',
+ defaults:{interval:6,reps:20,layout:'8'},extra:[S_LAYOUT],
+ ziel:'Wurftäuschungen gezielt einsetzen, Torwart ausspielen. Der Torwart trainiert die Reaktion auf Täuschungen.',
+ aufbau:'1 Tor mit Torwart (Partner). Werfer an der 7–9 m. Bildschirm hinter dem Tor, damit nur der Werfer ihn sieht.',
+ ablauf:['Gestricheltes Feld = Täuschung, leuchtendes Feld = tatsächliches Wurfziel.','Der Werfer zeigt Ausholbewegung/Blick zum Täuschfeld und wirft dann ins Zielfeld.','Torwart und Werfer wechseln nach 5 Würfen.','T/F: Hat der Werfer getroffen?'],
+ varianten:['Ohne Torwart auf Zielringe','Sprungwurf mit Täuschung in der Luft','Torwart darf das Täuschfeld vorher sehen (Bildschirm seitlich): Antizipation schulen'],
+ coaching:['Täuschung glaubwürdig: Schulter, Blick und Arm gehen mit','Wurfarm nicht vollständig strecken, Ball fest im Griff halten','Schnelles Umlenken aus dem Handgelenk'],
+ legend:()=>'Gestrichelt „?!“ = täuschen · Leuchtend = werfen · Pfeil zeigt die Richtung',
+ sig(cfg,z){
+   const zs=zonesOf(cfg.layout),[r,c]=rc(cfg.layout,z);
+   let cand=zs.filter(f=>{const[r2,c2]=rc(cfg.layout,f);return f!==z&&r2!==r&&c2!==c;});if(!cand.length)cand=zs.filter(f=>f!==z);
+   const f=rnd(cand);
+   return{bg:'#0d1117',html:`<div class="goalWrap">${goalSVG(cfg.layout,z,{fake:f})}</div><div class="zlabel"><span class="fk">Täusche ${ZN[f]}</span> → Wirf ${ZN[z]}</div>`,keys:['Wurf '+ZN[z]],say:'Täusche '+ZN[f]+', wirf '+ZN[z],track:true};
+ },
+ next(ctx,cfg){const z=pickNot(zonesOf(cfg.layout),ctx.last);ctx.last=z;return this.sig(cfg,z);},
+ manual(k,ctx,cfg){const z=+k;if(zonesOf(cfg.layout).includes(z)){ctx.last=z;return this.sig(cfg,z);}}
+},
+{id:'farbsprint',icon:'🏃',title:'Farb-Sprint',tags:['Lauf'],
+ kurz:'Reaktionslauf zu vier farbigen Hütchen, optional mit Laufart und Stroop-Modus.',
+ defaults:{interval:4,reps:24,moves:true,stroop:false},
+ extra:[{key:'moves',label:'Laufart vorgeben',type:'toggle',def:true},
+   {key:'stroop',label:'Stroop-Modus: Das WORT zählt, nicht die Hintergrundfarbe',type:'toggle',def:false}],
+ ziel:'Reaktionsschnelligkeit, Antritt, Richtungswechsel, Abwehrbeinarbeit (Aufwärmen / Schnelligkeit).',
+ aufbau:'Quadrat 5×5 m (Fortgeschrittene 6–8 m) mit 4 Hütchen: Rot vorne links, Blau vorne rechts, Gelb hinten links, Grün hinten rechts (vom Bildschirm aus gesehen). Spieler startet in der Mitte und schaut zum Bildschirm.',
+ ablauf:['Die Farbe erscheint, der Pfeil zeigt die Ecke.','Der Spieler läuft mit der angezeigten Laufart zum Hütchen, berührt es und kehrt in die Mitte zurück.','Bis zu 4 Spieler parallel (eigene Quadrate) oder als Staffel.'],
+ varianten:['Stroop-Modus für die kognitive Zusatzbelastung','Mit Ball prellen','Partner-Variante: Partner spiegelt den Läufer im Nachbarquadrat'],
+ coaching:['Tiefer Schwerpunkt, aktive Grundstellung','Erste zwei Schritte explosiv, kurze Bodenkontakte'],
+ legend:()=>CONES.map(c=>`<span class="lg"><span class="sw" style="background:${c.c};color:${c.tc}">${c.ar}</span>${c.n} – ${c.pos}</span>`).join(''),
+ next(ctx,cfg){
+   const t=pickNot(CONES,ctx.last);ctx.last=t;
+   const mv=cfg.moves?pickNot(MOVES,ctx.lm):'';ctx.lm=mv;
+   if(cfg.stroop){
+     const bg=rnd(CONES.filter(c=>c!==t));
+     return{bg:bg.c,html:`<div class="big" style="color:${bg.tc}">${t.n}</div>${mv?`<div class="sub" style="color:${bg.tc}">${mv}</div>`:''}`,keys:[t.n],say:t.n,track:false};
+   }
+   return{bg:t.c,html:`<div class="sym" style="color:${t.tc}">${t.ar}</div><div class="big" style="color:${t.tc}">${t.n}</div>${mv?`<div class="sub" style="color:${t.tc}">${mv}</div>`:''}`,keys:[t.n],say:t.n+(mv?'. '+mv:''),track:false};
+ }
+},
+{id:'athletik',icon:'💪',title:'Athletik-Zirkel',tags:['Fitness','Partner'],
+ kurz:'Intervalltimer mit handballspezifischen Kraft- und Athletikstationen (Belastung/Pause).',
+ defaults:{work:40,rest:20,rounds:2,stations:['ls','sj','mb','al','pl','sk']},forceAuto:true,hide:['mode','interval','reps'],
+ extra:[{key:'work',label:'Belastung',type:'range',min:10,max:90,step:5,unit:' s',def:40},
+   {key:'rest',label:'Pause / Stationswechsel',type:'range',min:5,max:60,step:5,unit:' s',def:20},
+   {key:'rounds',label:'Runden',type:'range',min:1,max:5,step:1,def:2},
+   {key:'stations',label:'Stationen',type:'multi',opts:STATIONS.map(s=>[s.id,s.n]),def:['ls','sj','mb','al','pl','sk']}],
+ ziel:'Allgemeine und handballspezifische Kraftausdauer, Rumpfstabilität, Sprungkraft.',
+ aufbau:'Stationen im Kreis aufbauen, an jeder Station 1–2 Paare. Medizinbälle, Hütchen und Matten bereitlegen. Der Bildschirm zeigt die aktuelle Übung für alle.',
+ ablauf:['Grün = Belastung: Alle führen die angezeigte Übung aus (Paare: einer übt, einer zählt/korrigiert, oder beide).','Grau = Pause: Wechsel zur nächsten Station, die Vorschau steht auf dem Bildschirm.','Die letzten 3 Sekunden jeder Phase werden mit Tönen angezählt.'],
+ varianten:['Paare: Belastung teilen (je die Hälfte der Zeit)','Steigerung: 45/15 s','Stationsauswahl je nach Trainingsschwerpunkt'],
+ coaching:['Qualität vor Tempo: saubere Technik','Atmung nicht anhalten','Bei Schmerzen sofort abbrechen'],
+ legend:()=>'<span class="lg"><span class="sw" style="background:#16a34a"></span>Belastung</span><span class="lg"><span class="sw" style="background:#374151"></span>Pause / Wechsel</span>',
+ list:cfg=>{const l=STATIONS.filter(s=>(cfg.stations||[]).includes(s.id));return l.length?l:STATIONS.slice(0,6);},
+ total(cfg){return this.list(cfg).length*cfg.rounds*2-1;},
+ next(ctx,cfg){
+   const L=this.list(cfg),n=L.length;ctx.k=(ctx.k===undefined?0:ctx.k+1);
+   const idx=Math.floor(ctx.k/2),st=L[idx%n],round=Math.floor(idx/n)+1;
+   if(ctx.k%2===0)return{bg:'#16a34a',duration:cfg.work*1000,beepLast3:true,
+     html:`<div class="pre">Belastung · Station ${idx%n+1}/${n} · Runde ${round}/${cfg.rounds}</div><div class="mid">${st.n}</div><div class="desc">${st.d}</div><div class="timer" id="bigTimer">${cfg.work}</div>`,say:st.n,track:false};
+   const nx=L[(idx+1)%n];
+   return{bg:'#374151',duration:cfg.rest*1000,beepLast3:true,
+     html:`<div class="pre">Pause · Stationswechsel</div><div class="mid">Gleich: ${nx.n}</div><div class="desc">${nx.d}</div><div class="timer" id="bigTimer">${cfg.rest}</div>`,say:'Pause. Gleich: '+nx.n,track:false};
+ }
+},
+{id:'passkommando',icon:'🤝',title:'Pass-Kommando & Abschluss',tags:['Partner','Torwurf'],
+ kurz:'Paare passen sich im Vorwärtslaufen nach Vorgabe zu. Auf „TORWURF!“ folgt der Abschluss ins Zielfeld.',
+ defaults:{interval:2.5,reps:30,layout:'4',wurfNach:4,passes:['schlag','boden','sprung','druck']},
+ extra:[{key:'wurfNach',label:'Pässe vor jedem Torwurf',type:'range',min:2,max:8,step:1,def:4},
+   {key:'passes',label:'Passarten',type:'multi',opts:PASSES.map(p=>[p.id,p.n]),def:['schlag','boden','sprung','druck']},S_LAYOUT],
+ ziel:'Passsicherheit mit verschiedenen Passarten in der Bewegung und Abschluss nach Passfolge.',
+ aufbau:'Paare stehen mit einem Ball nebeneinander an der Mittellinie (Abstand 3–4 m). 1 Tor (mit Torwart). Bildschirm hinter dem Tor.',
+ ablauf:['Das Paar läuft Richtung Tor und spielt bei jedem neuen Signal einen Pass mit der angezeigten Passart.','Bei „TORWURF!“ wirft der Ballbesitzer ins angezeigte Feld.','Das nächste Paar startet mit der nächsten Passfolge. T/F zählt die Torwürfe.'],
+ varianten:['Dreiergruppen mit Kreuzen','Passiver Abwehrspieler vor dem Tor','Intervall verkürzen (2 s) für mehr Tempo'],
+ coaching:['Fangen mit Händen als „Trichter“, Ball sofort in Wurfauslage','Pass vor den Partner in den Lauf spielen','Bodenpass: Aufsetzpunkt ca. ⅔ des Weges zum Partner'],
+ legend:()=>PASSES.map(p=>`<span class="lg"><span class="sw" style="background:${p.c};color:${p.tc}">${p.s}</span>${p.n}</span>`).join('')+'<span class="lg"><span class="sw" style="background:#ff7a1a;color:#111">!</span>TORWURF</span>',
+ next(ctx,cfg){
+   ctx.c=(ctx.c||0)+1;
+   if(ctx.c>cfg.wurfNach){ctx.c=0;const z=pickNot(zonesOf(cfg.layout),ctx.lz);ctx.lz=z;
+     return{bg:'#ff7a1a',duration:Math.max(cfg.interval*2000,4500),html:`<div class="split"><div class="pn"><div class="big" style="color:#111">TORWURF!</div><div class="sub" style="color:#111">danach: nächstes Paar</div></div><div class="pn" style="background:rgba(0,0,0,.3)"><div class="goalWrap">${goalSVG(cfg.layout,z,{color:'#fff',stripe:'#111'})}</div><div class="zlabel">${ZN[z]}</div></div></div>`,keys:[ZN[z]],say:'Torwurf, '+ZN[z],track:true};}
+   let pool=PASSES.filter(p=>(cfg.passes||[]).includes(p.id));if(!pool.length)pool=PASSES;
+   const p=pickNot(pool,ctx.lp);ctx.lp=p;
+   return{bg:p.c,html:`<div class="pre" style="color:${p.tc}">Pass ${ctx.c} / ${cfg.wurfNach}</div><div class="sym" style="color:${p.tc}">${p.s}</div><div class="big" style="color:${p.tc};font-size:min(10vw,15vh)">${p.n.toUpperCase()}</div>`,keys:[p.n],say:p.n,track:false};
+ }
+}
+];
+
+/* ============ Zustand & Speicher ============ */
+const S={view:'menu',ex:null,cfg:null,filter:'Alle'};
+let R=null;
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
+function settingsOf(ex){return[...(ex.extra||[]),...COMMON.filter(s=>!(ex.hide||[]).includes(s.key))];}
+function getCfg(ex){
+  const saved=store('wurfarena.'+ex.id)||{},cfg={};
+  for(const s of[...(ex.extra||[]),...COMMON]){cfg[s.key]=saved[s.key]!==undefined?saved[s.key]:(ex.defaults&&ex.defaults[s.key]!==undefined?ex.defaults[s.key]:s.def);}
+  return cfg;
+}
+
+/* ============ Audio & Sprache ============ */
+let AC=null;
+function beep(f=880,d=.15,v=.25){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+.02);}catch(e){}}
+function speak(t){try{if(!t||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=1.08;speechSynthesis.speak(u);}catch(e){}}
+let WL=null;
+async function wake(on){try{if(on&&navigator.wakeLock)WL=await navigator.wakeLock.request('screen');else if(WL){WL.release();WL=null;}}catch(e){}}
+
+/* ============ Ansichten ============ */
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function renderMenu(){
+  S.view='menu';
+  const cats=['Alle','Torwurf','Partner','Torwart','Lauf','Fitness'];
+  const list=EX.map((e,i)=>({e,i})).filter(({e})=>S.filter==='Alle'||e.tags.includes(S.filter));
+  app.innerHTML=`<div class="wrap">
+  <header class="top"><div class="brand"><div class="logo">W</div><div><h1>WurfArena</h1><p class="tag">Interaktive Trainingsplattform für Torwurf, Lauf & Athletik im Handball</p></div></div>
+  <div class="hint">Beamer oder TV in der Halle anschließen, Übung wählen, mit <b>V</b> Vollbild starten. Steuerung per <b>Tastatur, Ziffernblock, Klick oder Presenter</b>. <kbd>?</kbd> zeigt alle Tasten.</div></header>
+  <div class="filters">${cats.map(c=>`<button class="chip ${S.filter===c?'on':''}" data-f="${c}">${c}</button>`).join('')}</div>
+  <div class="grid">${list.map(({e,i})=>`<button class="card" data-ex="${i}"><span class="nr">${(i+1)%10}</span><span class="ic">${e.icon}</span><h3>${esc(e.title)}</h3><p>${esc(e.kurz)}</p><div class="tags">${e.tags.map(t=>`<span class="t ${t}">${t}</span>`).join('')}</div></button>`).join('')}</div>
+  <p class="foot">Tipp: Taste <kbd>1</kbd>–<kbd>9</kbd> bzw. <kbd>0</kbd> öffnet die Übung direkt. Alle Einstellungen werden im Browser gespeichert. Die Datei läuft komplett offline.</p></div>`;
+  app.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>openEx(+b.dataset.ex));
+  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;renderMenu();});
+}
+
+function openEx(i){S.ex=EX[i];S.cfg=getCfg(S.ex);renderSetup();window.scrollTo(0,0);}
+
+function settingHTML(s,v){
+  if(s.type==='range')return`<div><label class="l">${s.label}<b id="v_${s.key}">${v}${s.unit||''}</b></label><input type="range" data-k="${s.key}" min="${s.min}" max="${s.max}" step="${s.step}" value="${v}"></div>`;
+  if(s.type==='select')return`<div><label class="l">${s.label}</label><select data-k="${s.key}">${s.opts.map(([k,n])=>`<option value="${k}" ${k==v?'selected':''}>${n}</option>`).join('')}</select></div>`;
+  if(s.type==='toggle')return`<label class="tg">${s.label}<input type="checkbox" data-k="${s.key}" ${v?'checked':''}></label>`;
+  if(s.type==='multi')return`<div><label class="l">${s.label}</label><div class="multi">${s.opts.map(([k,n])=>`<label><input type="checkbox" data-m="${s.key}" value="${k}" ${(v||[]).includes(k)?'checked':''}>${n}</label>`).join('')}</div></div>`;
+  return'';
+}
+function renderSetup(){
+  S.view='setup';const e=S.ex,c=S.cfg,idx=EX.indexOf(e);
+  const hasManual=!!e.manual;
+  app.innerHTML=`<div class="wrap"><button class="back" id="back">← Übersicht (Esc)</button>
+  <div class="setup"><div class="box">
+    <div style="font-size:34px">${e.icon}</div><h2>${idx+1}. ${esc(e.title)}</h2>
+    <div class="tags" style="margin:6px 0 4px">${e.tags.map(t=>`<span class="t ${t}">${t}</span>`).join('')}</div>
+    <h4>Ziel</h4><p>${e.ziel}</p>
+    <h4>Aufbau & Material</h4><p>${e.aufbau}</p>
+    <h4>Ablauf</h4><ol>${e.ablauf.map(x=>`<li>${x}</li>`).join('')}</ol>
+    <h4>Signale</h4><div class="legend">${e.legend()}</div>
+    <h4>Varianten</h4><ul>${e.varianten.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <h4>Coaching-Punkte</h4><ul>${e.coaching.map(x=>`<li>${x}</li>`).join('')}</ul>
+  </div>
+  <div class="box"><h4 style="margin-top:0">Einstellungen</h4><div class="set" id="set">${settingsOf(e).map(s=>settingHTML(s,c[s.key])).join('')}</div>
+    <button class="start" id="go">▶ Start (Enter)</button>
+    <div class="keys"><kbd>Leertaste</kbd>/<kbd>→</kbd>/Klick nächstes Signal · <kbd>P</kbd> Pause · <kbd>Esc</kbd> beenden<br>
+    ${e.tags.includes('Torwurf')?'<kbd>T</kbd> Treffer · <kbd>F</kbd> Fehlwurf · ':''}<kbd>V</kbd> Vollbild · <kbd>+</kbd>/<kbd>−</kbd> Tempo · <kbd>M</kbd> Ton · <kbd>S</kbd> Sprache
+    ${hasManual?`<br><b>Trainer-Override:</b> ${e.id==='wurfarten'?'<kbd>1</kbd>–<kbd>5</kbd> wählt die Wurfart':'Ziffernblock <kbd>7</kbd><kbd>8</kbd><kbd>9</kbd> oben · <kbd>4</kbd><kbd>5</kbd><kbd>6</kbd> halbhoch · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> unten: zeigt genau dieses Feld'}`:''}</div>
+  </div></div></div>`;
+  document.getElementById('back').onclick=renderMenu;
+  document.getElementById('go').onclick=startRun;
+  const set=document.getElementById('set');
+  set.addEventListener('input',ev=>{
+    const t=ev.target;
+    if(t.dataset.k){const s=settingsOf(e).find(x=>x.key===t.dataset.k);let v=t.type==='checkbox'?t.checked:t.value;if(s.type==='range')v=+v;c[s.key]=v;const lab=document.getElementById('v_'+s.key);if(lab)lab.textContent=v+(s.unit||'');}
+    if(t.dataset.m){c[t.dataset.m]=[...set.querySelectorAll(`[data-m="${t.dataset.m}"]:checked`)].map(x=>x.value);}
+    store('wurfarena.'+e.id,c);
+  });
+}
+
+/* ============ Trainings-Engine ============ */
+let tickH=null,lastTs=0;
+function startRun(){
+  beep(1,.01,.0001);
+  const ex=S.ex,cfg=S.cfg;
+  R={ex,cfg,total:ex.total?ex.total(cfg):cfg.reps,i:0,phase:'prep',remaining:cfg.prep*1000,elapsed:0,dur:0,paused:false,ctx:ex.init?ex.init(cfg):{},sig:null,stage:null,log:[],lastSec:null,t0:Date.now()};
+  S.view='run';
+  app.innerHTML=`<div id="run"><div id="stage"></div><div class="hud l" id="hudL"></div><div class="hud r" id="hudR"></div>
+  <div class="prog"><div id="pb"></div></div>
+  <div class="ctrl"><button data-a="pause">⏯ Pause</button><button data-a="next">⏭ Weiter</button>${ex.tags.includes('Torwurf')?'<button class="ok" data-a="hit">✓ Treffer</button><button class="bad" data-a="miss">✗ Fehlwurf</button>':''}<button data-a="fs">⛶ Vollbild</button><button data-a="end">■ Beenden</button></div></div>`;
+  document.getElementById('stage').onclick=()=>{if(!R.paused)advance();};
+  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();act(b.dataset.a);});
+  wake(true);
+  if(cfg.prep<=0)advance();else{R.lastSec=null;showPrep(cfg.prep);}
+  hud();lastTs=performance.now();clearInterval(tickH);tickH=setInterval(tick,40);
+}
+function showPrep(n){const st=document.getElementById('stage');st.style.background='#0d1117';st.innerHTML=`<div class="pre">${esc(R.ex.title)}</div><div class="big">${n}</div><div class="sub">Bereit machen …</div>`;}
+function isManual(){return R.cfg.mode==='manual'&&!R.ex.forceAuto;}
+function tick(){
+  const now=performance.now(),dt=now-lastTs;lastTs=now;
+  if(!R||R.paused||R.phase==='done')return;
+  if(R.phase==='prep'){
+    R.remaining-=dt;const s=Math.ceil(R.remaining/1000);
+    if(s!==R.lastSec&&s>0){R.lastSec=s;showPrep(s);if(R.cfg.sound)beep(520,.12);}
+    document.getElementById('pb').style.width=Math.min(100,100*(1-R.remaining/(R.cfg.prep*1000)))+'%';
+    if(R.remaining<=0)advance();return;
+  }
+  R.elapsed+=dt;updateStage();
+  if(isFinite(R.dur)){
+    const rem=R.dur-R.elapsed;
+    document.getElementById('pb').style.width=Math.min(100,100*R.elapsed/R.dur)+'%';
+    const bt=document.getElementById('bigTimer');if(bt)bt.textContent=Math.max(0,Math.ceil(rem/1000));
+    if(R.sig.beepLast3){const s=Math.ceil(rem/1000);if(s<=3&&s>0&&s!==R.lastSec){R.lastSec=s;if(R.cfg.sound)beep(660,.12);}}
+    if(rem<=0)advance();
+  }
+}
+function advance(forced){
+  if(!R||R.phase==='done')return;
+  if(!forced&&R.i>=R.total){finish();return;}
+  const sig=forced||R.ex.next(R.ctx,R.cfg,R);
+  R.i++;R.phase='signal';R.sig=sig;R.elapsed=0;R.stage=null;R.lastSec=null;
+  R.dur=isManual()?Infinity:(sig.duration||R.cfg.interval*1000);
+  if(sig.track)R.log.push({keys:sig.keys||[],hit:null});
+  document.getElementById('pb').style.width=isManual()?'0%':'0%';
+  updateStage();hud();
+}
+function updateStage(){
+  const s=R.sig;let st='show';
+  if(s.delay&&R.elapsed<s.delay)st='wait';else if(s.display&&R.elapsed>(s.delay||0)+s.display)st='hidden';
+  if(st===R.stage)return;R.stage=st;
+  const el=document.getElementById('stage');
+  if(st==='show'){el.style.background=s.bg;el.innerHTML=s.html;if(R.cfg.sound)beep(s.delay?1100:880,.16);if(R.cfg.voice)speak(s.say);}
+  else if(st==='wait'){el.style.background=s.waitBg||'#0d1117';el.innerHTML=s.waitHtml||'';if(R.cfg.sound)beep(440,.18);}
+  else{el.style.background=s.waitBg||'#0d1117';el.innerHTML=s.hiddenHtml||'';}
+}
+function hud(){
+  if(!R)return;const l=document.getElementById('hudL'),r=document.getElementById('hudR');if(!l)return;
+  l.textContent=`${R.ex.icon} ${R.ex.title} · ${Math.min(R.i,R.total)} / ${R.total}${isManual()?' · manuell':' · '+(R.ex.forceAuto?'Timer':R.cfg.interval+' s')}`;
+  const m=R.log.filter(x=>x.hit!==null),h=m.filter(x=>x.hit).length;
+  r.style.display=R.ex.tags.includes('Torwurf')?'':'none';
+  r.textContent=`✓ ${h} · ✗ ${m.length-h}${m.length?' · '+Math.round(100*h/m.length)+' %':''}`;
+}
+function toast(t,c){const st=document.getElementById('run');if(!st)return;const d=document.createElement('div');d.className='toast';d.style.background=c||'#334155';d.textContent=t;st.appendChild(d);setTimeout(()=>d.style.opacity=0,700);setTimeout(()=>d.remove(),1200);}
+function mark(hit){
+  if(!R||!R.log.length){toast('Noch kein Wurf');return;}
+  R.log[R.log.length-1].hit=hit;toast(hit?'✓ Treffer':'✗ Fehlwurf',hit?'#15803d':'#b91c1c');if(R.cfg.sound)beep(hit?1320:220,.12,.2);hud();
+}
+function togglePause(){
+  if(!R)return;R.paused=!R.paused;const run=document.getElementById('run');
+  if(R.paused){const o=document.createElement('div');o.className='overlay';o.id='pause';o.innerHTML='<div>PAUSE<small>P / Leertaste zum Fortsetzen · Esc beenden</small></div>';o.onclick=togglePause;run.appendChild(o);try{speechSynthesis.cancel();}catch(e){}}
+  else{const o=document.getElementById('pause');if(o)o.remove();lastTs=performance.now();}
+}
+function fs(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen();}catch(e){}}
+function act(a){
+  if(a==='pause')togglePause();else if(a==='next'){if(R.paused)togglePause();else advance();}
+  else if(a==='hit')mark(true);else if(a==='miss')mark(false);else if(a==='fs')fs();else if(a==='end')finish();
+}
+function finish(){
+  if(!R)return;clearInterval(tickH);R.phase='done';wake(false);try{speechSynthesis.cancel();}catch(e){}
+  if(R.cfg.sound)beep(660,.15);setTimeout(()=>R&&R.cfg.sound&&beep(990,.25),160);
+  renderSummary();
+}
+function renderSummary(){
+  S.view='summary';const e=R.ex,secs=Math.round((Date.now()-R.t0)/1000),tm=`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}`;
+  const track=e.tags.includes('Torwurf')&&R.log.length;
+  let body='';
+  if(track){
+    const m=R.log.filter(x=>x.hit!==null),h=m.filter(x=>x.hit).length,agg={};
+    R.log.forEach(x=>x.keys.forEach(k=>{agg[k]=agg[k]||{n:0,m:0,h:0};agg[k].n++;if(x.hit!==null){agg[k].m++;if(x.hit)agg[k].h++;}}));
+    const rows=Object.entries(agg).sort((a,b)=>b[1].n-a[1].n);
+    body=`<div class="kpis"><div class="kpi"><b>${R.log.length}</b><span>Wurfsignale</span></div><div class="kpi"><b>${h} / ${m.length}</b><span>Treffer / erfasst</span></div><div class="kpi"><b>${m.length?Math.round(100*h/m.length)+' %':'–'}</b><span>Trefferquote</span></div><div class="kpi"><b>${tm}</b><span>Dauer</span></div></div>
+    ${m.length?'':'<p style="color:var(--mut)">Keine Treffer erfasst. Im Training mit <kbd>T</kbd> (Treffer) und <kbd>F</kbd> (Fehlwurf) mitzählen.</p>'}
+    <table><tr><th>Signal / Kategorie</th><th>Anzahl</th><th>Treffer</th><th>Quote</th><th></th></tr>${rows.map(([k,v])=>{const q=v.m?Math.round(100*v.h/v.m):null;return`<tr><td>${esc(k)}</td><td>${v.n}</td><td>${v.h} / ${v.m}</td><td>${q===null?'–':q+' %'}</td><td><div class="bar"><div style="width:${q||0}%"></div></div></td></tr>`;}).join('')}</table>`;
+  }else body=`<div class="kpis"><div class="kpi"><b>${Math.min(R.i,R.total)}</b><span>Signale absolviert</span></div><div class="kpi"><b>${tm}</b><span>Dauer</span></div></div>`;
+  app.innerHTML=`<div class="wrap"><div class="box"><h2>${e.icon} ${esc(e.title)}: Auswertung</h2>${body}
+  <div class="row"><button class="btn p" id="again">↻ Nochmal (Enter)</button><button class="btn" id="setup">⚙ Einstellungen</button><button class="btn" id="menu">Übersicht (Esc)</button></div></div></div>`;
+  document.getElementById('again').onclick=startRun;document.getElementById('setup').onclick=renderSetup;document.getElementById('menu').onclick=renderMenu;
+}
+
+/* ============ Hilfe ============ */
+function toggleHelp(){
+  const h=document.getElementById('help');if(h){h.remove();return;}
+  const d=document.createElement('div');d.id='help';
+  d.innerHTML=`<div class="box"><h2>Tastenbelegung</h2><table>
+  <tr><td><kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd></td><td>Übersicht: Übung öffnen</td></tr>
+  <tr><td><kbd>Enter</kbd></td><td>Übung starten / nochmal</td></tr>
+  <tr><td><kbd>Leertaste</kbd> <kbd>→</kbd> <kbd>Bild↓</kbd> / Klick</td><td>Nächstes Signal (auch Presenter-Fernbedienung)</td></tr>
+  <tr><td><kbd>P</kbd> <kbd>B</kbd> <kbd>.</kbd></td><td>Pause</td></tr>
+  <tr><td><kbd>T</kbd> / <kbd>↑</kbd></td><td>Treffer für den letzten Wurf</td></tr>
+  <tr><td><kbd>F</kbd> / <kbd>↓</kbd></td><td>Fehlwurf für den letzten Wurf</td></tr>
+  <tr><td>Ziffernblock</td><td>Trainer-Override: genau dieses Zielfeld (bzw. Wurfart 1–5) zeigen</td></tr>
+  <tr><td><kbd>+</kbd> / <kbd>−</kbd></td><td>Intervall ±0,5 s während des Trainings</td></tr>
+  <tr><td><kbd>V</kbd></td><td>Vollbild an/aus</td></tr>
+  <tr><td><kbd>M</kbd> / <kbd>S</kbd></td><td>Ton / Sprachansage an/aus</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>Zurück / Training beenden</td></tr></table>
+  <p style="color:var(--mut);font-size:14px">Zielfelder entsprechen dem Ziffernblock: 7-8-9 oben, 4-5-6 halbhoch, 1-2-3 unten, links/rechts aus Sicht des Werfers.</p>
+  <div class="row"><button class="btn p" onclick="toggleHelp()">Schließen</button></div></div>`;
+  d.onclick=ev=>{if(ev.target===d)d.remove();};document.body.appendChild(d);
+}
+
+/* ============ Tastatur ============ */
+document.addEventListener('keydown',ev=>{
+  const k=ev.key,tag=(ev.target.tagName||'').toLowerCase();
+  if(k==='?'){toggleHelp();ev.preventDefault();return;}
+  if(document.getElementById('help')){if(k==='Escape')toggleHelp();return;}
+  if(k==='v'||k==='V'){if(tag!=='input'&&tag!=='select'){fs();return;}}
+  if(S.view==='menu'){
+    if(/^[0-9]$/.test(k)){const i=k==='0'?9:+k-1;if(EX[i])openEx(i);}
+  }else if(S.view==='setup'){
+    if(k==='Escape')renderMenu();
+    else if(k==='Enter'&&tag!=='select'){ev.preventDefault();startRun();}
+  }else if(S.view==='summary'){
+    if(k==='Escape')renderMenu();else if(k==='Enter'){ev.preventDefault();startRun();}
+  }else if(S.view==='run'&&R){
+    if([' ','ArrowRight','PageDown','Enter'].includes(k)){ev.preventDefault();if(R.paused)togglePause();else advance();}
+    else if(['p','P','b','B','.'].includes(k)){ev.preventDefault();togglePause();}
+    else if(k==='Escape')finish();
+    else if(k==='t'||k==='T'||k==='ArrowUp'||k==='PageUp'){ev.preventDefault();mark(true);}
+    else if(k==='f'||k==='F'||k==='ArrowDown'){ev.preventDefault();mark(false);}
+    else if(k==='+'||k==='='){R.cfg.interval=Math.min(20,R.cfg.interval+.5);toast('Intervall '+R.cfg.interval+' s');hud();}
+    else if(k==='-'||k==='_'){R.cfg.interval=Math.max(1,R.cfg.interval-.5);toast('Intervall '+R.cfg.interval+' s');hud();}
+    else if(k==='m'||k==='M'){R.cfg.sound=!R.cfg.sound;toast('Ton '+(R.cfg.sound?'an':'aus'));}
+    else if(k==='s'||k==='S'){R.cfg.voice=!R.cfg.voice;toast('Sprache '+(R.cfg.voice?'an':'aus'));}
+    else if(/^[0-9]$/.test(k)&&R.ex.manual&&!R.paused){const sig=R.ex.manual(k,R.ctx,R.cfg);if(sig){if(R.phase==='prep'||R.i<R.total)advance(sig);}}
+  }
+});
+renderMenu();
+</script>
+</body>
+</html>
