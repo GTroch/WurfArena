@@ -34,6 +34,7 @@ h1{margin:0;font-size:30px;letter-spacing:-.02em}
 .t.Partner{color:#9cc2ff;border-color:#1f4a8c}
 .t.Lauf{color:#86efac;border-color:#166534}
 .t.Fitness{color:#fde68a;border-color:#854d0e}
+.t.Prellen{color:#7dd3fc;border-color:#075985}
 .t.Torwart{color:#f0abfc;border-color:#86198f}
 .foot{margin-top:28px;color:var(--mut);font-size:13px;line-height:1.6}
 kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:var(--panel2);font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--txt);text-align:center}
@@ -173,6 +174,13 @@ const PASSES=[
   {id:'rueck',n:'Rückhandpass',c:'#9333ea',s:'↺',tc:'#fff'},
   {id:'druck',n:'Druckpass beidhändig',c:'#0d9488',s:'■',tc:'#fff'}
 ];
+
+const DIRS=[{ar:'↑',n:'vorwärts'},{ar:'↓',n:'rückwärts'},{ar:'←',n:'seitwärts nach links'},{ar:'→',n:'seitwärts nach rechts'},{ar:'↻',n:'auf der Stelle drehen'}];
+const HANDS=[{n:'RECHTS',c:'#1e63ff',say:'rechte Hand'},{n:'LINKS',c:'#e53935',say:'linke Hand'},{n:'WECHSEL',c:'#9333ea',say:'Handwechsel'}];
+const PRELLART=['hoch & locker','tief – kniehoch','schnell','langsam & kontrolliert','im Slalom'];
+const SPECIALS=['STOPP! Ball sichern – Wurfauslage','Ball 3× um die Hüfte kreisen','Hinsetzen, weiterprellen, aufstehen','Ball hochwerfen, klatschen, fangen','Durch die Beine prellen (Achter)','Sprint 5 m prellend – zurück'];
+const CATCH_RULES=['Alle prellen nur mit RECHTS','Alle prellen nur mit LINKS','Handwechsel bei jedem 3. Prellen','Nur tief prellen (kniehoch)','Fänger prellen mit der schwachen Hand','Fänger haben 2 Bälle – beidhändig prellen','Nur Sidesteps (Abwehrschritte)','Gefangene: Ball tauschen und sofort weiter'];
+const CATCH_TASKS=['3 Strecksprünge prellend','Ball 5× um die Hüfte','10× tief prellen im Sitzen','Einmal zur Seitenlinie prellen und zurück'];
 
 /* ============ Grafiken ============ */
 function goalSVG(layout,active,o={}){
@@ -419,6 +427,48 @@ const EX=[
    const p=pickNot(pool,ctx.lp);ctx.lp=p;
    return{bg:p.c,html:`<div class="pre" style="color:${p.tc}">Pass ${ctx.c} / ${cfg.wurfNach}</div><div class="sym" style="color:${p.tc}">${p.s}</div><div class="big" style="color:${p.tc};font-size:min(10vw,15vh)">${p.n.toUpperCase()}</div>`,keys:[p.n],say:p.n,track:false};
  }
+},
+{id:'prellkommando',icon:'🏀',title:'Prell-Kommando',tags:['Lauf','Prellen'],
+ kurz:'Alle prellen frei in der Halle. Bildschirm gibt Hand (Farbe), Laufrichtung (Pfeil) und Prellart vor, dazwischen Sonderaufgaben.',
+ defaults:{interval:4,reps:30,dir:true,art:true,specials:true},
+ extra:[{key:'dir',label:'Laufrichtung vorgeben',type:'toggle',def:true},
+   {key:'art',label:'Prellart vorgeben',type:'toggle',def:true},
+   {key:'specials',label:'Sonderaufgaben einstreuen (ca. jedes 5. Signal)',type:'toggle',def:true}],
+ ziel:'Ballsicherheit beim Prellen mit beiden Händen, Blick vom Ball lösen (Spieler müssen auf den Bildschirm schauen), Richtungswechsel.',
+ aufbau:'Jeder Spieler hat einen Ball. Alle verteilen sich in einer Hallenhälfte (bzw. jeder in einem eigenen Feld von ca. 3×3 m) und schauen zum Bildschirm. Bei Richtungsvorgaben laufen alle in die gleiche Richtung, also genug Abstand lassen.',
+ ablauf:['Farbe = Prellhand: Blau rechts, Rot links, Lila Handwechsel.','Pfeil = Laufrichtung vom Bildschirm aus (↑ auf den Bildschirm zu, ↓ rückwärts weg, ←/→ seitwärts, ↻ Drehung).','Darunter steht die Prellart. Weiterprellen, bis das nächste Signal erscheint.','Orange Sonderaufgaben (z. B. „STOPP – Ball sichern“) sofort ausführen.'],
+ varianten:['Partner: Einer prellt, der Partner spiegelt ohne Ball','Mit zwei Bällen (eine Hand je Ball) für Fortgeschrittene','Wettkampf: Wer den Ball verliert, macht 3 Strecksprünge','Tempo erhöhen: Intervall 2,5 s'],
+ coaching:['Kopf hoch, Ball nur aus dem Augenwinkel sehen','Ball mit den Fingerkuppen drücken, nicht schlagen','Körper zwischen Ball und gedachtem Gegner'],
+ legend:()=>HANDS.map(h=>`<span class="lg"><span class="sw" style="background:${h.c}"></span>${h.n==='WECHSEL'?'Handwechsel':h.n.toLowerCase()+' prellen'}</span>`).join('')+'<span class="lg"><span class="sw" style="background:#ff7a1a"></span>Sonderaufgabe</span>',
+ next(ctx,cfg){
+   ctx.n=(ctx.n||0)+1;
+   if(cfg.specials&&ctx.n>2&&ctx.n-(ctx.ls||0)>=3&&Math.random()<.25){ctx.ls=ctx.n;const t=pickNot(SPECIALS,ctx.lt);ctx.lt=t;
+     return{bg:'#ff7a1a',html:`<div class="pre" style="color:#111">Sonderaufgabe</div><div class="mid" style="color:#111;max-width:88vw">${t}</div>`,keys:['Sonder'],say:t.replace('!',''),track:false};}
+   const h=pickNot(HANDS,ctx.lh);ctx.lh=h;
+   const d=cfg.dir?pickNot(DIRS,ctx.ld):null;ctx.ld=d;
+   const a=cfg.art?pickNot(PRELLART,ctx.la):'';ctx.la=a;
+   return{bg:h.c,html:`${d?`<div class="sym">${d.ar}</div>`:''}<div class="big">${h.n}</div><div class="sub">${[d?d.n:'',a].filter(Boolean).join(' · ')}</div>`,keys:[h.n],say:h.say+(d?', '+d.n:'')+(a?', '+a:''),track:false};
+ }
+},
+{id:'prellfangen',icon:'🏃‍♂️',title:'Prell-Fangspiel',tags:['Lauf','Prellen','Partner'],
+ kurz:'Fangspiel, bei dem alle prellen. Der Bildschirm bestimmt das Fängerteam, eine Sonderregel pro Runde und zeigt den Rundentimer.',
+ defaults:{interval:20,reps:8,rules:true},
+ extra:[{key:'rules',label:'Sonderregel pro Runde',type:'toggle',def:true}],
+ ziel:'Prellen unter Gegnerdruck, Raumwahrnehmung, Täuschungen und Tempowechsel mit Ball, spielerisches Aufwärmen.',
+ aufbau:'Zwei Teams (Leibchen Rot/Blau), jeder Spieler mit Ball. Spielfeld: eine Hallenhälfte oder kleiner (Spielerzahl anpassen). Bildschirm für alle sichtbar. „Zeit pro Signal“ = Rundenlänge.',
+ ablauf:['Die angezeigte Farbe ist Fänger, das andere Team flieht. Alle prellen dabei ununterbrochen.','Abschlagen mit der freien Hand. Wer abgeschlagen wird oder den Ball verliert, erledigt die angezeigte Aufgabe und spielt weiter.','Die Sonderregel (z. B. nur links prellen) gilt die ganze Runde.','Die letzten 3 Sekunden werden angezählt, dann wechselt das Fängerteam.'],
+ varianten:['Trainer zählt die Abschläge pro Runde: Welches Team fängt mehr?','Fänger ohne Ball (leichter für die Fliehenden)','Spielfeld verkleinern für mehr Druck','Rettungszone: Wer im Torraum prellt, ist 3 s sicher'],
+ coaching:['Ball auf der gegnerabgewandten Seite prellen','Tempo- und Richtungswechsel statt nur Weglaufen','Kopf hoch: Lücken und Fänger früh sehen'],
+ legend:()=>TEAMS.map(t=>`<span class="lg"><span class="sw" style="background:${t.c}"></span>${t.n} fängt</span>`).join(''),
+ next(ctx,cfg){
+   ctx.t=ctx.t===undefined?Math.floor(Math.random()*2):1-ctx.t;
+   const A=TEAMS[ctx.t],D=TEAMS[1-ctx.t];
+   const r=cfg.rules?pickNot(CATCH_RULES,ctx.lr):'Alle prellen beliebig';ctx.lr=r;
+   const task=pickNot(CATCH_TASKS,ctx.lk);ctx.lk=task;
+   return{bg:A.c,duration:cfg.interval*1000,beepLast3:true,
+     html:`<div class="split"><div class="pn"><div class="big">${A.n}</div><div class="mid">fängt!</div><div class="sub">${D.n} flieht – alle prellen</div></div><div class="pn" style="background:rgba(0,0,0,.28)"><div class="pre">Regel dieser Runde</div><div class="mid" style="font-size:min(4.6vw,7vh)">${r}</div><div class="sub">Gefangen? → ${task}</div><div class="timer" id="bigTimer">${cfg.interval}</div></div></div>`,
+     keys:[A.n],say:A.n+' fängt. '+r,track:false};
+ }
 }
 ];
 
@@ -446,14 +496,14 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 
 function renderMenu(){
   S.view='menu';
-  const cats=['Alle','Torwurf','Partner','Torwart','Lauf','Fitness'];
+  const cats=['Alle','Torwurf','Partner','Torwart','Lauf','Prellen','Fitness'];
   const list=EX.map((e,i)=>({e,i})).filter(({e})=>S.filter==='Alle'||e.tags.includes(S.filter));
   app.innerHTML=`<div class="wrap">
   <header class="top"><div class="brand"><div class="logo">W</div><div><h1>WurfArena</h1><p class="tag">Interaktive Trainingsplattform für Torwurf, Lauf & Athletik im Handball</p></div></div>
   <div class="hint">Beamer oder TV in der Halle anschließen, Übung wählen, mit <b>V</b> Vollbild starten. Steuerung per <b>Tastatur, Ziffernblock, Klick oder Presenter</b>. <kbd>?</kbd> zeigt alle Tasten.</div></header>
   <div class="filters">${cats.map(c=>`<button class="chip ${S.filter===c?'on':''}" data-f="${c}">${c}</button>`).join('')}</div>
-  <div class="grid">${list.map(({e,i})=>`<button class="card" data-ex="${i}"><span class="nr">${(i+1)%10}</span><span class="ic">${e.icon}</span><h3>${esc(e.title)}</h3><p>${esc(e.kurz)}</p><div class="tags">${e.tags.map(t=>`<span class="t ${t}">${t}</span>`).join('')}</div></button>`).join('')}</div>
-  <p class="foot">Tipp: Taste <kbd>1</kbd>–<kbd>9</kbd> bzw. <kbd>0</kbd> öffnet die Übung direkt. Alle Einstellungen werden im Browser gespeichert. Die Datei läuft komplett offline.</p></div>`;
+  <div class="grid">${list.map(({e,i})=>`<button class="card" data-ex="${i}"><span class="nr">${i<10?(i+1)%10:(i===10?'Q':'W')}</span><span class="ic">${e.icon}</span><h3>${esc(e.title)}</h3><p>${esc(e.kurz)}</p><div class="tags">${e.tags.map(t=>`<span class="t ${t}">${t}</span>`).join('')}</div></button>`).join('')}</div>
+  <p class="foot">Tipp: Taste <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>Q</kbd> oder <kbd>W</kbd> öffnet die Übung direkt. Alle Einstellungen werden im Browser gespeichert. Die Datei läuft komplett offline.</p></div>`;
   app.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>openEx(+b.dataset.ex));
   app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;renderMenu();});
 }
@@ -602,7 +652,7 @@ function toggleHelp(){
   const h=document.getElementById('help');if(h){h.remove();return;}
   const d=document.createElement('div');d.id='help';
   d.innerHTML=`<div class="box"><h2>Tastenbelegung</h2><table>
-  <tr><td><kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd></td><td>Übersicht: Übung öffnen</td></tr>
+  <tr><td><kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>Q</kbd>, <kbd>W</kbd></td><td>Übersicht: Übung öffnen</td></tr>
   <tr><td><kbd>Enter</kbd></td><td>Übung starten / nochmal</td></tr>
   <tr><td><kbd>Leertaste</kbd> <kbd>→</kbd> <kbd>Bild↓</kbd> / Klick</td><td>Nächstes Signal (auch Presenter-Fernbedienung)</td></tr>
   <tr><td><kbd>P</kbd> <kbd>B</kbd> <kbd>.</kbd></td><td>Pause</td></tr>
@@ -626,6 +676,7 @@ document.addEventListener('keydown',ev=>{
   if(k==='v'||k==='V'){if(tag!=='input'&&tag!=='select'){fs();return;}}
   if(S.view==='menu'){
     if(/^[0-9]$/.test(k)){const i=k==='0'?9:+k-1;if(EX[i])openEx(i);}
+    else if(k==='q'||k==='Q')openEx(10);else if(k==='w'||k==='W')openEx(11);
   }else if(S.view==='setup'){
     if(k==='Escape')renderMenu();
     else if(k==='Enter'&&tag!=='select'){ev.preventDefault();startRun();}
